@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+
+<!-- ── Result Hero ────────────────────────────────────────── -->
+<div class="result-hero">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3">
+      <i class="bi bi-check-circle-fill"></i> Prediction Complete
+    </div>
+
+    <span class="result-crop-icon">
+      {{ result.crop_info.get('icon', '🌿') }}
+    </span>
+
+    <div class="result-crop-name">{{ result.crop | title }}</div>
+
+    <p style="color:rgba(255,255,255,0.6); margin-top:0.5rem; font-size:0.95rem;">
+      Recommended by {{ meta.best_model }} · {{ result.timestamp }}
+      · {{ result.elapsed_ms }} ms
+    </p>
+  </div>
+</div>
+
+<!-- ── Content ────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container" id="resultContent">
+    <div class="row g-4">
+
+      <!-- LEFT: Confidence + Top 5 -->
+      <div class="col-lg-4">
+
+        <!-- Confidence Ring -->
+        <div class="chart-card text-center mb-4 fade-in">
+          <div class="chart-card-title justify-content-center">
+            <i class="bi bi-shield-check" style="color:var(--green-500);"></i>
+            Confidence Score
+          </div>
+
+          <div class="confidence-ring mx-auto mb-3">
+            <svg viewBox="0 0 120 120">
+              <circle class="ring-bg"   cx="60" cy="60" r="54"/>
+              <circle class="ring-fill" cx="60" cy="60" r="54"
+                      data-pct="{{ result.confidence }}"/>
+            </svg>
+            <div class="confidence-label">
+              <span class="confidence-val">{{ result.confidence }}%</span>
+              <span class="confidence-sub">CONFIDENCE</span>
+            </div>
+          </div>
+
+          {% if result.confidence >= 90 %}
+          <div class="alert-green" style="justify-content:center; font-size:0.82rem;">
+            <i class="bi bi-stars"></i> Very High Confidence
+          </div>
+          {% elif result.confidence >= 75 %}
+          <div class="alert-green" style="background:rgba(212,160,23,0.1); border-color:rgba(212,160,23,0.3); color:#a07010; justify-content:center; font-size:0.82rem;">
+            <i class="bi bi-check-circle"></i> High Confidence
+          </div>
+          {% else %}
+          <div class="alert-green" style="background:rgba(231,76,60,0.08); border-color:rgba(231,76,60,0.2); color:#c0392b; justify-content:center; font-size:0.82rem;">
+            <i class="bi bi-exclamation-circle"></i> Moderate Confidence
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Top 5 Crops -->
+        <div class="chart-card fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-list-ol" style="color:var(--green-500);"></i>
+            Top 5 Predictions
+          </div>
+          {% for item in result.top5 %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span style="font-size:0.88rem; color:var(--text-dark); text-transform:capitalize;
+                           {% if loop.first %}font-weight:700;{% endif %}">
+                {% if loop.first %}🏆 {% endif %}{{ item.crop }}
+              </span>
+              <span style="font-family:var(--font-display); font-size:0.85rem;
+                           color:{% if loop.first %}var(--green-600){% else %}var(--text-light){% endif %};
+                           font-weight:{% if loop.first %}700{% else %}400{% endif %};">
+                {{ item.confidence }}%
+              </span>
+            </div>
+            <div class="progress-bar-custom">
+              <div class="progress-fill" data-pct="{{ item.confidence }}"
+                   style="width:0%;
+                   {% if loop.first %}background:linear-gradient(90deg,var(--green-600),var(--green-400));{% endif %}">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+      </div><!-- col -->
+
+      <!-- RIGHT: Crop Info + Input Summary -->
+      <div class="col-lg-8">
+
+        <!-- Crop Description Card -->
+        {% if result.crop_info %}
+        <div class="chart-card mb-4 fade-in">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span style="font-size:3rem;">{{ result.crop_info.icon }}</span>
+            <div>
+              <div class="chart-card-title mb-0" style="font-size:1.3rem;">
+                {{ result.crop | title }}
+              </div>
+              <div class="badge-algo mt-1">Recommended Crop</div>
+            </div>
+          </div>
+
+          <p style="color:var(--text-mid); font-size:0.92rem; line-height:1.7; margin-bottom:1.2rem;">
+            {{ result.crop_info.description }}
+          </p>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div style="background:var(--bg-secondary); border-radius:var(--radius-md); padding:1rem;">
+                <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.1em;
+                     text-transform:uppercase; color:var(--text-light); margin-bottom:0.4rem;">
+                  🌡️ Suitable Conditions
+                </div>
+                <p style="font-size:0.84rem; color:var(--text-dark); margin:0; line-height:1.6;">
+                  {{ result.crop_info.conditions }}
+                </p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div style="background:var(--bg-secondary); border-radius:var(--radius-md); padding:1rem;">
+                <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.1em;
+                     text-transform:uppercase; color:var(--text-light); margin-bottom:0.4rem;">
+                  ✅ Agricultural Benefits
+                </div>
+                <p style="font-size:0.84rem; color:var(--text-dark); margin:0; line-height:1.6;">
+                  {{ result.crop_info.benefits }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Input Summary -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-clipboard-data" style="color:var(--green-500);"></i>
+            Your Input Summary
+          </div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Your Value</th>
+                <th>Unit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set params = [
+                ('Nitrogen (N)',     result.inputs.N,           'mg/kg'),
+                ('Phosphorus (P)',   result.inputs.P,           'mg/kg'),
+                ('Potassium (K)',    result.inputs.K,           'mg/kg'),
+                ('Temperature',     result.inputs.temperature, '°C'),
+                ('Humidity',        result.inputs.humidity,    '%'),
+                ('Soil pH',         result.inputs.ph,          'pH'),
+                ('Rainfall',        result.inputs.rainfall,    'mm'),
+              ] %}
+              {% for param, val, unit in params %}
+              <tr>
+                <td style="color:var(--text-light);">{{ param }}</td>
+                <td><strong>{{ "%.2f"|format(val) }}</strong></td>
+                <td style="color:var(--text-light);">{{ unit }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Prediction Meta -->
+        <div class="chart-card fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-info-circle" style="color:var(--green-500);"></i>
+            Prediction Details
+          </div>
+          <div class="row g-3">
+            {% set details = [
+              ('Model Used',        meta.best_model,          'bi-robot'),
+              ('Timestamp',         result.timestamp,         'bi-clock'),
+              ('Processing Time',   result.elapsed_ms|string + ' ms', 'bi-lightning'),
+              ('Model Accuracy',    meta.best_accuracy|string + '%',   'bi-graph-up'),
+            ] %}
+            {% for label, value, icon in details %}
+            <div class="col-sm-6">
+              <div class="metric-badge">
+                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-light); margin-bottom:4px;">
+                  <i class="bi {{ icon }} me-1"></i>{{ label }}
+                </div>
+                <div style="font-family:var(--font-display); font-weight:700; color:var(--text-dark); font-size:0.95rem;">
+                  {{ value }}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div><!-- col -->
+    </div><!-- row -->
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 flex-wrap mt-5 fade-in">
+      <a href="{{ url_for('predict') }}" class="btn-primary-green">
+        <i class="bi bi-arrow-left"></i> New Prediction
+      </a>
+      <button onclick="downloadPDF()" class="btn-outline-green">
+        <i class="bi bi-download"></i> Download Report
+      </button>
+      <a href="{{ url_for('history') }}" class="btn-outline-green">
+        <i class="bi bi-clock-history"></i> View History
+      </button>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

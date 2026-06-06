@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Crop Library{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3"><i class="bi bi-flower2"></i> Crop Library</div>
+    <h1>Crop Information Library</h1>
+    <p>Detailed profiles for all {{ crop_info|length }} supported crop classes — conditions, benefits, and descriptions.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Search -->
+    <div class="row justify-content-center mb-5 fade-in">
+      <div class="col-md-6">
+        <div class="input-group-icon">
+          <span class="input-icon"><i class="bi bi-search"></i></span>
+          <input type="text" id="cropSearch" class="form-control-custom"
+                 placeholder="Search crops…" oninput="filterCrops(this.value)"
+                 style="padding-left:40px; width:100%;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="row g-4" id="cropGrid">
+      {% for name, info in crop_info.items() %}
+      <div class="col-md-6 col-lg-4 fade-in crop-card-col" data-name="{{ name }}">
+        <div class="crop-info-card">
+          <div class="crop-card-header"
+               style="background: linear-gradient(135deg, {{ info.color }}15, {{ info.color }}05);
+                      border-bottom: 2px solid {{ info.color }}30;">
+            <span class="crop-card-emoji">{{ info.icon }}</span>
+            <div>
+              <div class="crop-card-name">{{ name | title }}</div>
+              <a href="{{ url_for('predict') }}" class="badge-algo"
+                 style="font-size:0.72rem; cursor:pointer; text-decoration:none;">
+                Predict with this crop →
+              </a>
+            </div>
+          </div>
+          <div class="crop-card-body" style="padding-top:1.2rem;">
+            <p style="font-size:0.85rem; color:var(--text-mid); line-height:1.65; margin-bottom:1rem;">
+              {{ info.description }}
+            </p>
+            <div class="crop-detail-row">
+              <span class="crop-detail-icon">🌡️</span>
+              <span class="crop-detail-text"><strong>Conditions:</strong> {{ info.conditions }}</span>
+            </div>
+            <div class="crop-detail-row" style="margin-bottom:0;">
+              <span class="crop-detail-icon">✅</span>
+              <span class="crop-detail-text"><strong>Benefits:</strong> {{ info.benefits }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div><!-- row -->
+
+    <p id="noResults" style="display:none; text-align:center; color:var(--text-light); margin-top:2rem;">
+      No crops found matching your search.
+    </p>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterCrops(query) {
+  const q    = query.toLowerCase().trim();
+  const cols = document.querySelectorAll('.crop-card-col');
+  let   any  = false;
+  cols.forEach(col => {
+    const name = col.dataset.name.toLowerCase();
+    const show = !q || name.includes(q);
+    col.style.display = show ? '' : 'none';
+    if (show) any = true;
+  });
+  document.getElementById('noResults').style.display = any ? 'none' : 'block';
+}
+</script>
+{% endblock %}

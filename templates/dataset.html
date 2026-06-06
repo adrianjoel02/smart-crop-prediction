@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Dataset{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3"><i class="bi bi-table"></i> Data</div>
+    <h1>Dataset Information</h1>
+    <p>Crop Recommendation Dataset — 8,800 records, 7 features, 22 crop classes from Kaggle.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-5">
+      {% set kpis = [
+        ('bi-database-fill',   meta.num_records,   'Total Records',  '#2d8a2d'),
+        ('bi-list-columns',    meta.num_features,  'Input Features', '#2d8a2d'),
+        ('bi-flower2',         meta.num_classes,   'Crop Classes',   '#2d8a2d'),
+        ('bi-x-circle',        '0',                'Missing Values', '#2d8a2d'),
+        ('bi-copy',            '0',                'Duplicates',     '#2d8a2d'),
+        ('bi-person-check',    meta.train_size,    'Train Samples',  '#2d8a2d'),
+      ] %}
+      {% for icon, val, lbl, clr in kpis %}
+      <div class="col-6 col-md-4 col-lg-2 fade-in">
+        <div class="metric-badge" style="text-align:center;">
+          <i class="bi {{ icon }}" style="color:{{ clr }}; font-size:1.3rem;"></i>
+          <div class="metric-val mt-2">{{ val }}</div>
+          <div class="metric-lbl">{{ lbl }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4">
+      <!-- Variable Descriptions -->
+      <div class="col-lg-7">
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-list-ul" style="color:var(--green-500);"></i>
+            Variable Descriptions
+          </div>
+          <table class="perf-table">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Type</th>
+                <th>Range</th>
+                <th>Mean</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set var_info = [
+                ('N',          'Continuous', '0–149',   meta.dataset_stats.N.mean,           'Nitrogen content in soil (mg/kg)'),
+                ('P',          'Continuous', '4–150',   meta.dataset_stats.P.mean,           'Phosphorus content in soil (mg/kg)'),
+                ('K',          'Continuous', '5–206',   meta.dataset_stats.K.mean,           'Potassium content in soil (mg/kg)'),
+                ('temperature','Continuous', '8.8–46.7',meta.dataset_stats.temperature.mean, 'Average temperature (°C)'),
+                ('humidity',   'Continuous', '14.3–105',meta.dataset_stats.humidity.mean,    'Relative humidity (%)'),
+                ('ph',         'Continuous', '3.5–10.2',meta.dataset_stats.ph.mean,          'Soil pH value'),
+                ('rainfall',   'Continuous', '20.2–299',meta.dataset_stats.rainfall.mean,    'Annual rainfall (mm)'),
+                ('label',      'Categorical','—',       '—',                                 'Target: Crop type (22 classes)'),
+              ] %}
+              {% for var, dtype, rng, mean, desc in var_info %}
+              <tr>
+                <td><code style="color:var(--green-600); font-weight:700;">{{ var }}</code></td>
+                <td><span class="badge-algo">{{ dtype }}</span></td>
+                <td style="font-size:0.82rem;">{{ rng }}</td>
+                <td style="font-size:0.82rem; font-weight:600;">{{ "%.2f"|format(mean) if mean != '—' else '—' }}</td>
+                <td style="font-size:0.83rem; color:var(--text-light);">{{ desc }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Feature Stats -->
+        <div class="chart-card fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-bar-chart-line" style="color:var(--green-500);"></i>
+            Descriptive Statistics
+          </div>
+          <table class="perf-table">
+            <thead>
+              <tr><th>Feature</th><th>Min</th><th>Max</th><th>Mean</th><th>Std Dev</th></tr>
+            </thead>
+            <tbody>
+              {% for feat, s in meta.dataset_stats.items() %}
+              <tr>
+                <td><strong>{{ feat }}</strong></td>
+                <td>{{ s.min }}</td>
+                <td>{{ s.max }}</td>
+                <td style="color:var(--green-600); font-weight:600;">{{ s.mean }}</td>
+                <td>{{ s.std }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Crop List + Chart -->
+      <div class="col-lg-5">
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-pie-chart" style="color:var(--green-500);"></i>
+            Feature Distribution
+          </div>
+          <canvas id="statsChart" style="max-height:240px;"></canvas>
+        </div>
+
+        <div class="chart-card fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-flower2" style="color:var(--green-500);"></i>
+            Crop Classes ({{ meta.num_classes }} total · 400 records each)
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            {% for crop in meta.crop_classes %}
+            <span class="crop-pill">{{ crop }}</span>
+            {% endfor %}
+          </div>
+          <div class="alert-green mt-3" style="font-size:0.82rem;">
+            <i class="bi bi-info-circle"></i>
+            <span>The dataset is perfectly balanced — each crop has exactly 400 records,
+            ensuring unbiased model training.</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- row -->
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const META = {{ meta_json | safe }};
+  document.addEventListener('DOMContentLoaded', () => initDatasetCharts(META));
+</script>
+{% endblock %}

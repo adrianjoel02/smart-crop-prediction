@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3"><i class="bi bi-bar-chart"></i> Analytics</div>
+    <h1>Performance Dashboard</h1>
+    <p>Comprehensive analysis of all five machine learning models and dataset statistics.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-5">
+      {% set kpis = [
+        ('bi-trophy-fill',  meta.best_model,               'Best Algorithm',      '#d4a017'),
+        ('bi-graph-up',     meta.best_accuracy|string+'%', 'Best Accuracy',       '#2d8a2d'),
+        ('bi-database',     meta.num_records|string,       'Training Records',    '#2d8a2d'),
+        ('bi-flower2',      meta.num_classes|string,       'Crop Classes',        '#2d8a2d'),
+        ('bi-cpu',          '5',                           'ML Algorithms',       '#2d8a2d'),
+        ('bi-lightning',    meta.model_results[meta.best_model].f1_score|string+'%', 'Best F1 Score', '#2d8a2d'),
+      ] %}
+      {% for icon, val, lbl, clr in kpis %}
+      <div class="col-6 col-md-4 col-lg-2 fade-in">
+        <div class="metric-badge" style="text-align:center;">
+          <i class="bi {{ icon }}" style="color:{{ clr }}; font-size:1.3rem;"></i>
+          <div class="metric-val mt-2" style="font-size:1.2rem;">{{ val }}</div>
+          <div class="metric-lbl">{{ lbl }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6 fade-in">
+        <div class="chart-card" style="height:380px;">
+          <div class="chart-card-title">
+            <i class="bi bi-bar-chart-fill" style="color:var(--green-500);"></i>
+            Model Accuracy Comparison
+          </div>
+          <canvas id="accuracyChart" style="max-height:300px;"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6 fade-in">
+        <div class="chart-card" style="height:380px;">
+          <div class="chart-card-title">
+            <i class="bi bi-radar" style="color:var(--green-500);"></i>
+            Multi-Metric Radar
+          </div>
+          <canvas id="radarChart" style="max-height:300px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5 fade-in">
+        <div class="chart-card" style="height:380px;">
+          <div class="chart-card-title">
+            <i class="bi bi-pie-chart-fill" style="color:var(--green-500);"></i>
+            Crop Distribution
+          </div>
+          <canvas id="cropDistChart" style="max-height:300px;"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-7 fade-in">
+        <div class="chart-card" style="height:380px;">
+          <div class="chart-card-title">
+            <i class="bi bi-sort-down" style="color:var(--green-500);"></i>
+            Feature Importance (Random Forest)
+          </div>
+          <canvas id="featureChart" style="max-height:300px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Table -->
+    <div class="chart-card mb-4 fade-in">
+      <div class="chart-card-title">
+        <i class="bi bi-table" style="color:var(--green-500);"></i>
+        Full Model Performance Comparison
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="perf-table">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Accuracy (%)</th>
+              <th>Precision (%)</th>
+              <th>Recall (%)</th>
+              <th>F1 Score (%)</th>
+              <th>Cohen Kappa (%)</th>
+              <th>Rank</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set sorted_models = meta.model_results.items() | sort(attribute='1.accuracy', reverse=True) %}
+            {% for name, res in sorted_models %}
+            <tr {% if name == meta.best_model %}class="best-row"{% endif %}>
+              <td>
+                <strong>{{ name }}</strong>
+                {% if name == meta.best_model %}
+                <span class="best-tag">BEST</span>
+                {% endif %}
+              </td>
+              <td style="font-weight:{% if name == meta.best_model %}700{% else %}400{% endif %};
+                         color:{% if name == meta.best_model %}var(--green-600){% else %}inherit{% endif %};">
+                {{ res.accuracy }}
+              </td>
+              <td>{{ res.precision }}</td>
+              <td>{{ res.recall }}</td>
+              <td>{{ res.f1_score }}</td>
+              <td>{{ res.kappa }}</td>
+              <td>
+                <span style="font-family:var(--font-display); font-weight:700;
+                  color:{% if loop.index == 1 %}var(--gold){% else %}var(--text-light){% endif %};">
+                  #{{ loop.index }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Feature Importance Table -->
+    <div class="chart-card fade-in">
+      <div class="chart-card-title">
+        <i class="bi bi-sort-down-alt" style="color:var(--green-500);"></i>
+        Feature Importance Details (Random Forest)
+      </div>
+      <div class="row g-3">
+        {% for feat, imp in meta.feature_importances.items() | sort(attribute='1', reverse=True) %}
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-size:0.9rem; font-weight:500; color:var(--text-dark);">{{ feat }}</span>
+            <span style="font-family:var(--font-display); color:var(--green-600); font-weight:700;">{{ imp }}%</span>
+          </div>
+          <div class="progress-bar-custom">
+            <div class="progress-fill" data-pct="{{ imp }}" style="width:0%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const META = {{ meta_json | safe }};
+  document.addEventListener('DOMContentLoaded', () => initDashboardCharts(META));
+</script>
+{% endblock %}

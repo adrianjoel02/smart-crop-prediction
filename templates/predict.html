@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Predict Crop{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3">
+      <i class="bi bi-cpu"></i> AI Prediction Engine
+    </div>
+    <h1>Crop Prediction</h1>
+    <p>Enter your soil nutrients and environmental factors to receive an instant AI-powered crop recommendation.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+
+        <!-- Alert: Best Model Info -->
+        <div class="alert-green mb-4 fade-in">
+          <i class="bi bi-robot" style="font-size:1.1rem; flex-shrink:0;"></i>
+          <div>
+            Using <strong>{{ meta.best_model }}</strong> model with
+            <strong>{{ meta.best_accuracy }}%</strong> accuracy.
+            Trained on <strong>{{ meta.num_records }}</strong> records across
+            <strong>{{ meta.num_classes }}</strong> crop classes.
+          </div>
+        </div>
+
+        <!-- Prediction Form -->
+        <div class="predict-wrapper fade-in">
+          <div class="predict-header">
+            <h2 style="color:#fff; font-family:var(--font-display); font-weight:800; font-size:1.4rem; margin:0 0 0.3rem;">
+              Soil & Environmental Analysis
+            </h2>
+            <p style="color:rgba(255,255,255,0.6); font-size:0.88rem; margin:0;">
+              All fields are required. Values must be within valid agronomic ranges.
+            </p>
+          </div>
+
+          <div class="predict-body">
+            <form id="predictForm" method="POST" action="{{ url_for('predict') }}" novalidate>
+
+              <!-- SOIL NUTRIENTS -->
+              <div class="mb-4">
+                <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em;
+                     text-transform:uppercase; color:var(--text-light); margin-bottom:1rem;
+                     padding-bottom:0.5rem; border-bottom:1px solid var(--card-border);">
+                  🌱 Soil Nutrients
+                </div>
+                <div class="row g-3">
+
+                  {% set soil = [
+                    ('N', 'Nitrogen (N)', '🧪', 0, 150, 'mg/kg', 'Macronutrient for leaf growth. Typical: 0–150'),
+                    ('P', 'Phosphorus (P)', '🔬', 0, 150, 'mg/kg', 'Root development nutrient. Typical: 0–150'),
+                    ('K', 'Potassium (K)', '⚗️', 0, 210, 'mg/kg', 'Disease resistance nutrient. Typical: 0–210'),
+                  ] %}
+
+                  {% for name, label, icon, lo, hi, unit, hint in soil %}
+                  <div class="col-md-4">
+                    <label class="form-group-label">{{ icon }} {{ label }}</label>
+                    <div class="input-group-icon">
+                      <input
+                        type="number"
+                        name="{{ name }}"
+                        class="form-control-custom {% if errors.get(name) %}is-invalid{% endif %}"
+                        placeholder="e.g. {{ ((lo+hi)//2) }}"
+                        value="{{ form_values.get(name, '') }}"
+                        min="{{ lo }}" max="{{ hi }}"
+                        step="0.01"
+                      />
+                    </div>
+                    <div class="input-range-hint">{{ hint }}</div>
+                    <div class="field-error" style="color:#e74c3c; font-size:0.78rem; margin-top:4px;">
+                      {{ errors.get(name, '') }}
+                    </div>
+                  </div>
+                  {% endfor %}
+
+                </div>
+              </div>
+
+              <!-- ENVIRONMENTAL FACTORS -->
+              <div class="mb-4">
+                <div style="font-family:var(--font-display); font-size:0.72rem; letter-spacing:0.12em;
+                     text-transform:uppercase; color:var(--text-light); margin-bottom:1rem;
+                     padding-bottom:0.5rem; border-bottom:1px solid var(--card-border);">
+                  🌤️ Environmental Factors
+                </div>
+                <div class="row g-3">
+
+                  {% set env = [
+                    ('temperature', 'Temperature', '🌡️', 0, 50, '°C',    'Average temperature in Celsius. Range: 0–50'),
+                    ('humidity',    'Humidity',    '💧', 0, 110,'%',     'Relative humidity percentage. Range: 0–110'),
+                    ('ph',          'Soil pH',     '⚖️', 3, 11, 'pH',    'Soil pH level. Range: 3–11 (neutral ≈ 7)'),
+                    ('rainfall',    'Rainfall',    '🌧️', 0, 310,'mm',    'Annual rainfall in millimetres. Range: 0–310'),
+                  ] %}
+
+                  {% for name, label, icon, lo, hi, unit, hint in env %}
+                  <div class="col-md-6">
+                    <label class="form-group-label">{{ icon }} {{ label }} <span style="font-weight:400; color:var(--text-light);">({{ unit }})</span></label>
+                    <input
+                      type="number"
+                      name="{{ name }}"
+                      class="form-control-custom {% if errors.get(name) %}is-invalid{% endif %}"
+                      placeholder="e.g. {{ ((lo+hi)//2) }}"
+                      value="{{ form_values.get(name, '') }}"
+                      min="{{ lo }}" max="{{ hi }}"
+                      step="0.01"
+                    />
+                    <div class="input-range-hint">{{ hint }}</div>
+                    <div class="field-error" style="color:#e74c3c; font-size:0.78rem; margin-top:4px;">
+                      {{ errors.get(name, '') }}
+                    </div>
+                  </div>
+                  {% endfor %}
+
+                </div>
+              </div>
+
+              <!-- SUBMIT -->
+              <div class="d-flex gap-3 flex-wrap align-items-center pt-2">
+                <button type="submit" class="btn-primary-green" style="font-size:1rem; padding:14px 36px;">
+                  <i class="bi bi-cpu-fill"></i> Predict Crop
+                </button>
+                <button type="reset" class="btn-outline-green">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+              </div>
+
+            </form>
+          </div><!-- predict-body -->
+        </div><!-- predict-wrapper -->
+
+        <!-- Quick Sample Values -->
+        <div class="mt-4 fade-in">
+          <p style="font-size:0.82rem; color:var(--text-light); margin-bottom:0.75rem;">
+            <i class="bi bi-lightbulb me-1"></i> Try a sample value set:
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            {% set samples = [
+              ('Rice',       90, 42, 43, 20.9, 82.0, 6.5, 202.9),
+              ('Maize',      77, 48, 20, 22.6, 82.3, 6.3, 87.0),
+              ('Banana',     100,82, 50, 27.4, 90.3, 6.0, 104.0),
+              ('Coffee',     16, 25, 19, 23.4, 58.9, 6.8, 158.1),
+              ('Coconut',    22, 16, 30, 27.0, 94.9, 6.0, 132.8),
+            ] %}
+            {% for crop, n, p, k, t, h, ph, rf in samples %}
+            <button type="button" class="badge-algo"
+                    style="cursor:pointer; border:none;"
+                    onclick="fillSample({{ n }},{{ p }},{{ k }},{{ t }},{{ h }},{{ ph }},{{ rf }})">
+              {{ crop }}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div><!-- col -->
+    </div><!-- row -->
+  </div><!-- container -->
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillSample(n, p, k, t, h, ph, rf) {
+  document.querySelector('[name=N]').value           = n;
+  document.querySelector('[name=P]').value           = p;
+  document.querySelector('[name=K]').value           = k;
+  document.querySelector('[name=temperature]').value = t;
+  document.querySelector('[name=humidity]').value    = h;
+  document.querySelector('[name=ph]').value          = ph;
+  document.querySelector('[name=rainfall]').value    = rf;
+}
+</script>
+{% endblock %}

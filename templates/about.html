@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3"><i class="bi bi-info-circle"></i> Project Overview</div>
+    <h1>About This Project</h1>
+    <p>MMJ44603 — Artificial Intelligence for Agriculture | Mini Project, Semester 2 AY 2025/2026</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+
+      <!-- LEFT: Project Info -->
+      <div class="col-lg-7">
+
+        <!-- Introduction -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-file-earmark-text" style="color:var(--green-500);"></i>
+            Project Introduction
+          </div>
+          <p style="color:var(--text-mid); font-size:0.92rem; line-height:1.8; margin-bottom:1rem;">
+            The <strong>Smart Crop Prediction System</strong> is a web-based Decision Support System (DSS)
+            developed for the mini project of MMJ44603 — Artificial Intelligence for Agriculture.
+            The system leverages machine learning to recommend the most suitable crop based on
+            soil nutrient levels and environmental conditions.
+          </p>
+          <p style="color:var(--text-mid); font-size:0.92rem; line-height:1.8; margin-bottom:0;">
+            By analyzing input parameters such as Nitrogen (N), Phosphorus (P), Potassium (K),
+            temperature, humidity, soil pH, and rainfall, the system provides precision agriculture
+            recommendations that help farmers optimize crop selection for improved productivity and sustainability.
+          </p>
+        </div>
+
+        <!-- Objectives -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-bullseye" style="color:var(--green-500);"></i>
+            Project Objectives
+          </div>
+          <div class="row g-2">
+            {% set objectives = [
+              ('Identify', 'Identify key agricultural problems addressable through AI.'),
+              ('Collect',  'Gather and preprocess a high-quality crop recommendation dataset.'),
+              ('Train',    'Train and compare at least 5 machine learning algorithms.'),
+              ('Evaluate', 'Evaluate models using accuracy, precision, recall, F1 score, and Cohen Kappa.'),
+              ('Deploy',   'Build a professional GUI-based Decision Support System for real-time prediction.'),
+            ] %}
+            {% for num, obj in objectives %}
+            <div class="col-12">
+              <div style="display:flex; gap:12px; align-items:flex-start; padding:10px 14px;
+                   background:var(--bg-secondary); border-radius:var(--radius-md);">
+                <div style="width:28px; height:28px; border-radius:50%; background:var(--green-600);
+                     color:#fff; display:flex; align-items:center; justify-content:center;
+                     font-family:var(--font-display); font-weight:700; font-size:0.78rem; flex-shrink:0;">
+                  {{ loop.index }}
+                </div>
+                <p style="margin:0; font-size:0.9rem; color:var(--text-mid); line-height:1.6; padding-top:4px;">
+                  {{ obj }}
+                </p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Algorithms -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-robot" style="color:var(--green-500);"></i>
+            Machine Learning Algorithms Tested
+          </div>
+          {% set algos = [
+            ('Decision Tree',  'bi-diagram-3',
+             'A tree-based classifier that partitions data using if-else decisions. Fast, interpretable, but prone to overfitting.',
+             meta.model_results['Decision Tree'].accuracy),
+            ('Random Forest',  'bi-tree-fill',
+             'An ensemble of decision trees trained on random subsets. Reduces overfitting and improves generalization.',
+             meta.model_results['Random Forest'].accuracy),
+            ('KNN',            'bi-geo-alt-fill',
+             'Classifies based on the k nearest training samples. Simple and effective but computationally intensive.',
+             meta.model_results['KNN'].accuracy),
+            ('SVM',            'bi-bezier2',
+             'Finds the optimal hyperplane to separate classes. Excellent for high-dimensional data with good kernel choices.',
+             meta.model_results['SVM'].accuracy),
+            ('Naive Bayes',    'bi-calculator-fill',
+             'Probabilistic classifier based on Bayes theorem. Assumes feature independence; surprisingly effective in practice.',
+             meta.model_results['Naive Bayes'].accuracy),
+          ] %}
+          {% for name, icon, desc, acc in algos %}
+          <div style="display:flex; gap:14px; margin-bottom:1.2rem; padding-bottom:1.2rem;
+               border-bottom: {% if not loop.last %}1px solid var(--card-border){% else %}none{% endif %};">
+            <div style="width:40px; height:40px; border-radius:var(--radius-md);
+                 background:var(--green-100); color:var(--green-700);
+                 display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.1rem;">
+              <i class="bi {{ icon }}"></i>
+            </div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="font-family:var(--font-display); font-size:0.92rem; color:var(--text-dark);">
+                  {{ name }}
+                  {% if name == meta.best_model %}<span class="best-tag">BEST</span>{% endif %}
+                </strong>
+                <span style="font-family:var(--font-display); font-size:0.85rem; color:var(--green-600); font-weight:700;">
+                  {{ acc }}%
+                </span>
+              </div>
+              <p style="font-size:0.84rem; color:var(--text-light); margin:0; line-height:1.6;">{{ desc }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Literature / References -->
+        <div class="chart-card fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-book" style="color:var(--green-500);"></i>
+            Key References
+          </div>
+          <ol style="font-size:0.88rem; color:var(--text-mid); padding-left:1.5rem; line-height:1.9;">
+            <li>Sharma, J. (2023). <em>Crop Recommendation Dataset</em>. Kaggle.
+              <a href="https://www.kaggle.com/datasets/jiteshsharma45/crop-recommendation" target="_blank" style="color:var(--green-600);">https://www.kaggle.com/datasets/jiteshsharma45/crop-recommendation</a></li>
+            <li>Brownlee, J. (2021). <em>Machine Learning Mastery with R</em>. Machine Learning Mastery.
+              <a href="https://machinelearningmastery.com/machine-learning-in-r-step-by-step/" target="_blank" style="color:var(--green-600);">machinelearningmastery.com</a></li>
+            <li>DataCamp. (2022). <em>Machine Learning in R</em>. DataCamp.
+              <a href="https://www.datacamp.com/tutorial/machine-learning-in-r" target="_blank" style="color:var(--green-600);">datacamp.com</a></li>
+            <li>Scikit-learn Developers. (2024). <em>sklearn Documentation</em>.
+              <a href="https://scikit-learn.org" target="_blank" style="color:var(--green-600);">scikit-learn.org</a></li>
+            <li>Breiman, L. (2001). Random Forests. <em>Machine Learning, 45</em>(1), 5–32.</li>
+          </ol>
+        </div>
+
+      </div><!-- col-lg-7 -->
+
+      <!-- RIGHT: Sidebar -->
+      <div class="col-lg-5">
+
+        <!-- Course Info -->
+        <div class="chart-card mb-4 fade-in" style="background:linear-gradient(160deg,var(--green-900),var(--green-800)); color:#fff; border:none;">
+          <div class="chart-card-title" style="color:#fff;">
+            <i class="bi bi-mortarboard-fill" style="color:var(--green-300);"></i>
+            Course Information
+          </div>
+          {% set info = [
+            ('Course Code',  'MMJ44603'),
+            ('Course Name',  'AI for Agriculture'),
+            ('Semester',     '2, AY 2025/2026'),
+            ('Project Type', 'Mini Project'),
+            ('Marks',        '15 marks'),
+          ] %}
+          {% for label, val in info %}
+          <div style="display:flex; justify-content:space-between; padding:8px 0;
+               border-bottom:1px solid rgba(255,255,255,0.08);">
+            <span style="font-size:0.84rem; color:rgba(255,255,255,0.55);">{{ label }}</span>
+            <strong style="font-size:0.84rem; color:#fff;">{{ val }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Dataset Overview -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-database" style="color:var(--green-500);"></i>
+            Dataset Overview
+          </div>
+          {% set ds = [
+            ('Source',      'Kaggle — Crop Recommendation'),
+            ('Records',     meta.num_records|string),
+            ('Features',    '7 input + 1 target'),
+            ('Crop Classes', meta.num_classes|string),
+            ('Missing Values', '0'),
+            ('Duplicates',  '0'),
+            ('Train Set',   meta.train_size|string + ' records'),
+            ('Test Set',    meta.test_size|string + ' records'),
+            ('Split Ratio', '80% / 20%'),
+          ] %}
+          {% for label, val in ds %}
+          <div style="display:flex; justify-content:space-between; padding:7px 0;
+               border-bottom:1px solid var(--card-border); font-size:0.86rem;">
+            <span style="color:var(--text-light);">{{ label }}</span>
+            <strong style="color:var(--text-dark);">{{ val }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="chart-card mb-4 fade-in">
+          <div class="chart-card-title">
+            <i class="bi bi-stack" style="color:var(--green-500);"></i>
+            Technology Stack
+          </div>
+          {% set tech = [
+            ('bi-server',       '#2d8a2d', 'Backend',    'Python + Flask'),
+            ('bi-robot',        '#d4a017', 'ML Library', 'Scikit-Learn'),
+            ('bi-filetype-html','#e74c3c', 'Frontend',   'HTML5 + Bootstrap 5'),
+            ('bi-bar-chart',    '#8e44ad', 'Charts',     'Chart.js'),
+            ('bi-hdd',          '#2d8a2d', 'Model File', 'crop_model.pkl'),
+          ] %}
+          {% for icon, clr, lbl, val in tech %}
+          <div style="display:flex; align-items:center; gap:12px; padding:8px 0;
+               border-bottom:1px solid var(--card-border);">
+            <i class="bi {{ icon }}" style="color:{{ clr }}; font-size:1.1rem;"></i>
+            <div>
+              <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-light);">{{ lbl }}</div>
+              <div style="font-size:0.88rem; font-weight:600; color:var(--text-dark);">{{ val }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- CTA -->
+        <div class="fade-in">
+          <a href="{{ url_for('predict') }}" class="btn-primary-green" style="width:100%; justify-content:center;">
+            <i class="bi bi-cpu"></i> Try the Prediction System
+          </a>
+        </div>
+
+      </div><!-- col-lg-5 -->
+    </div>
+  </div>
+</section>
+
+{% endblock %}

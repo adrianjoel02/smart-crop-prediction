@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Prediction History{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <div class="hero-badge d-inline-flex mb-3"><i class="bi bi-clock-history"></i> History</div>
+    <h1>Prediction History</h1>
+    <p>Your recent crop predictions are saved for this session.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    {% if history %}
+
+    <!-- Stats row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 fade-in">
+        <div class="metric-badge text-center">
+          <i class="bi bi-clock-history" style="color:var(--green-600); font-size:1.3rem;"></i>
+          <div class="metric-val mt-2">{{ history|length }}</div>
+          <div class="metric-lbl">Predictions Made</div>
+        </div>
+      </div>
+      <div class="col-md-3 fade-in">
+        <div class="metric-badge text-center">
+          <i class="bi bi-bar-chart" style="color:var(--green-600); font-size:1.3rem;"></i>
+          <div class="metric-val mt-2">
+            {{ "%.1f"|format(history|map(attribute='confidence')|list|sum / history|length) }}%
+          </div>
+          <div class="metric-lbl">Avg Confidence</div>
+        </div>
+      </div>
+      <div class="col-md-6 fade-in d-flex align-items-center">
+        <form method="POST" action="{{ url_for('clear_history') }}" class="ms-auto">
+          <button type="submit" class="btn-outline-green"
+                  style="color:#e74c3c; border-color:rgba(231,76,60,0.4);"
+                  onclick="return confirm('Clear all prediction history?')">
+            <i class="bi bi-trash"></i> Clear History
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="chart-card fade-in">
+      <div class="chart-card-title">
+        <i class="bi bi-table" style="color:var(--green-500);"></i>
+        Recent Predictions (Last {{ history|length }})
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp</th>
+              <th>Recommended Crop</th>
+              <th>Confidence</th>
+              <th>N</th>
+              <th>P</th>
+              <th>K</th>
+              <th>Temp (°C)</th>
+              <th>Humidity (%)</th>
+              <th>pH</th>
+              <th>Rainfall (mm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in history %}
+            <tr>
+              <td style="color:var(--text-light); font-size:0.8rem;">{{ loop.index }}</td>
+              <td style="font-size:0.82rem; white-space:nowrap;">{{ h.timestamp }}</td>
+              <td>
+                <span class="crop-pill">{{ h.crop | title }}</span>
+              </td>
+              <td>
+                <span style="font-family:var(--font-display); font-weight:700;
+                  color:{% if h.confidence >= 90 %}var(--green-600){% elif h.confidence >= 75 %}var(--gold){% else %}#e74c3c{% endif %};">
+                  {{ h.confidence }}%
+                </span>
+              </td>
+              <td>{{ "%.1f"|format(h.inputs.N) }}</td>
+              <td>{{ "%.1f"|format(h.inputs.P) }}</td>
+              <td>{{ "%.1f"|format(h.inputs.K) }}</td>
+              <td>{{ "%.1f"|format(h.inputs.temperature) }}</td>
+              <td>{{ "%.1f"|format(h.inputs.humidity) }}</td>
+              <td>{{ "%.2f"|format(h.inputs.ph) }}</td>
+              <td>{{ "%.1f"|format(h.inputs.rainfall) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="text-center py-5 fade-in">
+      <div style="font-size:5rem; margin-bottom:1rem; opacity:0.3;">📊</div>
+      <h3 style="font-family:var(--font-display); color:var(--text-light); margin-bottom:0.75rem;">
+        No predictions yet
+      </h3>
+      <p style="color:var(--text-light); font-size:0.95rem; margin-bottom:2rem;">
+        Your prediction history will appear here after you make a prediction.
+      </p>
+      <a href="{{ url_for('predict') }}" class="btn-primary-green">
+        <i class="bi bi-cpu"></i> Make Your First Prediction
+      </a>
+    </div>
+
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

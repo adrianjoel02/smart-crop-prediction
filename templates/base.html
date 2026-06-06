@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart Crop Prediction System{% endblock %} | MMJ44603</title>
+  <meta name="description" content="AI-based Decision Support System for Precision Agriculture — MMJ44603" />
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Loader Overlay ─────────────────────────────────────── -->
+<div id="loader">
+  <div class="loader-spinner"></div>
+  <p class="loader-text">Analyzing soil conditions…</p>
+</div>
+
+<!-- ── Navigation ────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      <div class="brand-icon">🌱</div>
+      CropAI
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Toggle navigation">
+      <span style="color:#fff; font-size:1.3rem;"><i class="bi bi-list"></i></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+             href="{{ url_for('index') }}">
+            <i class="bi bi-house me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}"
+             href="{{ url_for('predict') }}">
+            <i class="bi bi-cpu me-1"></i>Predict
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+             href="{{ url_for('dashboard') }}">
+            <i class="bi bi-bar-chart me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'crops' %}active{% endif %}"
+             href="{{ url_for('crops') }}">
+            <i class="bi bi-flower2 me-1"></i>Crops
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'dataset' %}active{% endif %}"
+             href="{{ url_for('dataset') }}">
+            <i class="bi bi-table me-1"></i>Dataset
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}"
+             href="{{ url_for('about') }}">
+            <i class="bi bi-info-circle me-1"></i>About
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}"
+             href="{{ url_for('history') }}">
+            <i class="bi bi-clock-history me-1"></i>History
+          </a>
+        </li>
+        <li class="nav-item ms-2">
+          <button id="darkModeToggle" onclick="toggleDarkMode()">
+            <i class="bi bi-moon-fill"></i> Dark
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Page Content ───────────────────────────────────────── -->
+{% block content %}{% endblock %}
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="footer-title">🌱 CropAI</div>
+        <p style="font-size:0.85rem; line-height:1.6;">
+          Smart Crop Prediction System powered by Machine Learning.<br>
+          Developed for MMJ44603 — Artificial Intelligence for Agriculture.
+        </p>
+      </div>
+      <div class="col-md-2 offset-md-1">
+        <div class="footer-title" style="font-size:0.9rem;">Navigation</div>
+        <a href="{{ url_for('index') }}"     class="footer-link">Home</a>
+        <a href="{{ url_for('predict') }}"   class="footer-link">Predict</a>
+        <a href="{{ url_for('dashboard') }}" class="footer-link">Dashboard</a>
+        <a href="{{ url_for('about') }}"     class="footer-link">About</a>
+      </div>
+      <div class="col-md-2">
+        <div class="footer-title" style="font-size:0.9rem;">Resources</div>
+        <a href="{{ url_for('crops') }}"   class="footer-link">Crop Library</a>
+        <a href="{{ url_for('dataset') }}" class="footer-link">Dataset Info</a>
+        <a href="{{ url_for('history') }}" class="footer-link">History</a>
+      </div>
+      <div class="col-md-3">
+        <div class="footer-title" style="font-size:0.9rem;">Project Info</div>
+        <p style="font-size:0.8rem; color:rgba(255,255,255,0.5); line-height:1.7;">
+          Course: MMJ44603<br>
+          Semester 2, AY 2025/2026<br>
+          Best Model: <strong style="color:rgba(255,255,255,0.75);">{{ meta.best_model }}</strong><br>
+          Accuracy: <strong style="color:#5cc85c;">{{ meta.best_accuracy }}%</strong>
+        </p>
+      </div>
+    </div>
+    <hr class="footer-divider" />
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <p style="font-size:0.78rem; margin:0;">
+        © 2025/2026 Smart Crop Prediction System · MMJ44603 Mini Project
+      </p>
+      <p style="font-size:0.78rem; margin:0; color:rgba(255,255,255,0.4);">
+        Dataset: Kaggle Crop Recommendation · {{ meta.num_records }} records · {{ meta.num_classes }} crops
+      </p>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+
+      <div class="col-lg-6 hero-content">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i>
+          AI-Powered Precision Agriculture
+        </div>
+        <h1 class="hero-title">
+          Smart <span class="accent">Crop</span><br>
+          Prediction<br>
+          System
+        </h1>
+        <p class="hero-subtitle">
+          AI-Based Decision Support System for farmers —
+          enter soil and climate data to instantly discover the
+          most suitable crop for your land.
+        </p>
+
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-val">{{ meta.num_records | int | default(8800) }}</div>
+            <div class="hero-stat-lbl">Training Records</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">{{ meta.num_classes }}</div>
+            <div class="hero-stat-lbl">Crop Classes</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">{{ meta.best_accuracy }}%</div>
+            <div class="hero-stat-lbl">Model Accuracy</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">5</div>
+            <div class="hero-stat-lbl">ML Algorithms</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{{ url_for('predict') }}" class="btn-primary-green">
+            <i class="bi bi-cpu"></i> Start Predicting
+          </a>
+          <a href="{{ url_for('dashboard') }}" class="btn-outline-green">
+            <i class="bi bi-bar-chart"></i> View Dashboard
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6 d-flex justify-content-center">
+        <div class="hero-visual">
+          <div class="hero-circle">
+            <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+            <div class="orbit orbit-2"><div class="orbit-dot"></div></div>
+            <div class="hero-circle-inner">🌾</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Best Model Banner ──────────────────────────────────── -->
+<div style="background: linear-gradient(90deg, var(--green-700), var(--green-600)); padding: 1rem 0;">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-center gap-4 flex-wrap text-white"
+         style="font-family: var(--font-display); font-size:0.9rem;">
+      <span><i class="bi bi-trophy-fill text-warning me-2"></i>Best Model: <strong>{{ meta.best_model }}</strong></span>
+      <span class="opacity-50">|</span>
+      <span><i class="bi bi-check-circle-fill me-2" style="color:#8dd98d;"></i>Accuracy: <strong>{{ meta.best_accuracy }}%</strong></span>
+      <span class="opacity-50">|</span>
+      <span><i class="bi bi-database me-2" style="color:#8dd98d;"></i>{{ meta.num_records }} records · {{ meta.num_classes }} crops</span>
+      <span class="opacity-50">|</span>
+      <span><i class="bi bi-lightning-fill text-warning me-2"></i>Real-time AI Prediction</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Features ──────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5 fade-in">
+      <div class="section-tag mx-auto" style="width:fit-content;">
+        <i class="bi bi-grid-3x3-gap"></i> Core Features
+      </div>
+      <h2 class="section-title">What CropAI Offers</h2>
+      <p class="section-subtitle mx-auto text-center">
+        A complete AI-driven platform to support smarter farming decisions.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      {% set features = [
+        ('bi-cpu-fill',       'Machine Learning Prediction',  'green-100', 'green-700',
+         'Five ML algorithms trained and evaluated. The best-performing model delivers over 90% accuracy.'),
+        ('bi-moisture',       'Soil Nutrient Analysis',       'green-100', 'green-700',
+         'Analyzes Nitrogen, Phosphorus, and Potassium levels to recommend the optimal crop.'),
+        ('bi-thermometer-sun','Environmental Factors',        'green-100', 'green-700',
+         'Temperature, humidity, pH, and rainfall are all considered in the prediction pipeline.'),
+        ('bi-flower2',        'Crop Recommendation',          'green-100', 'green-700',
+         'Instantly recommends from 22 crop classes with a confidence score.'),
+        ('bi-bar-chart-fill', 'Performance Dashboard',        'green-100', 'green-700',
+         'Interactive charts comparing model accuracy, feature importance, and crop distribution.'),
+        ('bi-book-half',      'Crop Information Library',     'green-100', 'green-700',
+         'Detailed information on each crop: suitable conditions, description, and agricultural benefits.'),
+      ] %}
+      {% for icon, title, bg, clr, desc in features %}
+      <div class="col-md-6 col-lg-4 fade-in">
+        <div class="card-crop">
+          <div class="card-icon" style="background: var(--{{ bg }}); color: var(--{{ clr }});">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <div class="card-title">{{ title }}</div>
+          <div class="card-text">{{ desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────── -->
+<section class="section section-light">
+  <div class="container">
+    <div class="text-center mb-5 fade-in">
+      <div class="section-tag mx-auto" style="width:fit-content;">
+        <i class="bi bi-diagram-3"></i> Workflow
+      </div>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      {% set steps = [
+        ('1', 'bi-pencil-square', '#2d8a2d', 'Enter Parameters',
+         'Input your soil nutrients (N, P, K) and environmental factors like temperature, humidity, pH, and rainfall.'),
+        ('2', 'bi-cpu',           '#d4a017', 'AI Processes Data',
+         'The trained machine learning model analyzes your inputs using patterns learned from 8,800 agricultural records.'),
+        ('3', 'bi-flower2',       '#2d8a2d', 'Receive Recommendation',
+         'Instantly receive the recommended crop, confidence score, and detailed information about the prediction.'),
+      ] %}
+      {% for num, icon, color, title, desc in steps %}
+      <div class="col-md-4 fade-in text-center">
+        <div style="width:72px; height:72px; border-radius:50%; background:{{ color }}20;
+             border: 2px solid {{ color }}40; display:flex; align-items:center;
+             justify-content:center; margin: 0 auto 1.2rem; font-size:1.8rem; color:{{ color }};">
+          <i class="bi {{ icon }}"></i>
+        </div>
+        <div style="font-family:var(--font-display); font-size:0.7rem; letter-spacing:0.1em;
+             text-transform:uppercase; color:var(--text-light); margin-bottom:6px;">
+          Step {{ num }}
+        </div>
+        <h4 style="font-family:var(--font-display); font-weight:700; margin-bottom:0.6rem;">{{ title }}</h4>
+        <p style="font-size:0.9rem; color:var(--text-light);">{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Model Snapshot ─────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5 fade-in">
+        <div class="section-tag"><i class="bi bi-robot"></i> ML Performance</div>
+        <h2 class="section-title">Trained on 5 Algorithms</h2>
+        <p style="color:var(--text-light); font-size:0.95rem; margin-bottom:1.8rem;">
+          We evaluated five industry-standard machine learning algorithms and selected
+          the best-performing model based on accuracy, precision, recall, F1 score, and Cohen's Kappa.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% for algo in ['Decision Tree','Random Forest','KNN','SVM','Naive Bayes'] %}
+          <span class="badge-algo">{{ algo }}</span>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn-primary-green">
+          <i class="bi bi-bar-chart"></i> View Full Comparison
+        </a>
+      </div>
+
+      <div class="col-lg-7 fade-in">
+        <div class="chart-card">
+          <div class="chart-card-title">
+            <i class="bi bi-trophy-fill" style="color:var(--gold);"></i>
+            Model Accuracy Comparison
+          </div>
+          {% for name, res in meta.model_results.items() %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span style="font-size:0.88rem; font-weight:500; color:var(--text-dark);">
+                {{ name }}
+                {% if name == meta.best_model %}
+                <span class="best-tag">BEST</span>
+                {% endif %}
+              </span>
+              <span style="font-family:var(--font-display); font-weight:700;
+                           color:var(--green-600); font-size:0.9rem;">
+                {{ res.accuracy }}%
+              </span>
+            </div>
+            <div class="progress-bar-custom">
+              <div class="progress-fill" data-pct="{{ res.accuracy }}"
+                   style="width:0%; background: {% if name == meta.best_model %}linear-gradient(90deg,var(--green-600),var(--green-400)){% else %}linear-gradient(90deg,rgba(45,138,45,0.4),rgba(45,138,45,0.25)){% endif %};">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────── -->
+<section class="section-dark section py-5">
+  <div class="container text-center">
+    <h2 class="fade-in" style="font-size:2.2rem; font-weight:800; color:#fff; margin-bottom:1rem;">
+      Ready to find the perfect crop?
+    </h2>
+    <p class="fade-in" style="color:rgba(255,255,255,0.65); font-size:1.05rem; margin-bottom:2rem;">
+      Enter your soil and climate data and let AI recommend the best crop in seconds.
+    </p>
+    <a href="{{ url_for('predict') }}" class="btn-primary-green fade-in" style="font-size:1.05rem; padding:16px 40px;">
+      <i class="bi bi-cpu"></i> Start Predicting Now
+    </a>
+  </div>
+</section>
+
+{% endblock %}
